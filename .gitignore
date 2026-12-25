@@ -1,0 +1,25 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+
+# Rendered PNG outputs (keep the demo contact sheet for README preview)
+examples/out/*.png
+!examples/out/demo_sheet.png
+
+# Prebuilt binaries (publish via GitHub Releases)
+*.exe
+
+# Temporary & OS files
+*.tmp
+*.bak
+*.log
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / Editor folders
+.vscode/
+.idea/
