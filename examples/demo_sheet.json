@@ -1,0 +1,34 @@
+{
+  "title": "AGENTSPRITE DEMO PACK 128X128 - DIESELPUNK TURRETS",
+  "columns": 3,
+  "padding": 20,
+  "background": "#0E1218",
+  "items": [
+    {
+      "sprite": "turret_basic.json",
+      "label": "TURRET_BASIC"
+    },
+    {
+      "sprite": "turret_basic.json",
+      "layer": "base",
+      "label": "BASIC:BASE"
+    },
+    {
+      "sprite": "turret_basic.json",
+      "layer": "turret",
+      "label": "BASIC:TURRET"
+    },
+    {
+      "sprite": "sniper_turret.json",
+      "label": "SNIPER_TURRET"
+    },
+    {
+      "sprite": "tesla_coil.json",
+      "label": "TESLA_COIL"
+    },
+    {
+      "sprite": "cryo_cannon.json",
+      "label": "CRYO_CANNON"
+    }
+  ]
+}

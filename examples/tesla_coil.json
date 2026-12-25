@@ -1,0 +1,187 @@
+{
+  "name": "tesla_coil",
+  "width": 128,
+  "height": 128,
+  "ssaa": 4,
+  "outline_px": 1.6,
+  "outline_color": "#0A0D12",
+  "light_dir": [-0.55, -0.65, 0.75],
+  "ambient": 0.26,
+  "ao_strength": 0.58,
+  "bloom_strength": 0.88,
+  "bloom_radius": 6.5,
+  "shadow_strength": 0.52,
+  "layers": [
+    {
+      "name": "base",
+      "shapes": [
+        {
+          "type": "regular_polygon",
+          "sides": 8,
+          "radius": 0.75,
+          "corner_radius": 0.05,
+          "z_base": 0.0,
+          "height": 0.20,
+          "bevel": 0.07,
+          "profile": "chamfer",
+          "material": "cast_iron"
+        },
+        {
+          "type": "regular_polygon",
+          "sides": 8,
+          "radius": 0.63,
+          "corner_radius": 0.04,
+          "z_base": 0.16,
+          "height": 0.08,
+          "bevel": 0.045,
+          "material": "armor_plate"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.16, 0.10],
+          "radius": 0.02,
+          "pos": [0.0, 0.66],
+          "radial_array": 4,
+          "z_base": 0.17,
+          "height": 0.07,
+          "bevel": 0.02,
+          "material": "hazard_yellow"
+        },
+        {
+          "type": "capsule",
+          "a": [0.36, 0.36],
+          "b": [0.54, 0.54],
+          "radius": 0.062,
+          "radial_array": 4,
+          "z_base": 0.20,
+          "height": 0.14,
+          "bevel": 0.055,
+          "profile": "round",
+          "material": "ceramic_white"
+        },
+        {
+          "type": "circle",
+          "radius": 0.075,
+          "pos": [0.46, 0.46],
+          "radial_array": 4,
+          "z_base": 0.23,
+          "height": 0.13,
+          "bevel": 0.065,
+          "profile": "dome",
+          "material": "ceramic_white"
+        },
+        {
+          "type": "circle",
+          "radius": 0.04,
+          "pos": [0.46, 0.46],
+          "radial_array": 4,
+          "z_base": 0.35,
+          "height": 0.05,
+          "bevel": 0.038,
+          "profile": "dome",
+          "material": "brass"
+        },
+        {
+          "type": "rivets",
+          "ring_radius": 0.60,
+          "count": 8,
+          "start_angle_deg": 22.5,
+          "radius": 0.032,
+          "z_base": 0.23,
+          "height": 0.055,
+          "bevel": 0.032,
+          "profile": "dome",
+          "material": "bronze"
+        }
+      ]
+    },
+    {
+      "name": "coil_tower",
+      "shapes": [
+        {
+          "type": "circle",
+          "radius": 0.51,
+          "z_base": 0.23,
+          "height": 0.10,
+          "bevel": 0.05,
+          "material": "dark_steel"
+        },
+        {
+          "type": "ring",
+          "radius": 0.49,
+          "thickness": 0.095,
+          "z_base": 0.30,
+          "height": 0.16,
+          "bevel": 0.048,
+          "profile": "round",
+          "material": "copper"
+        },
+        {
+          "type": "ring",
+          "radius": 0.37,
+          "thickness": 0.08,
+          "z_base": 0.36,
+          "height": 0.17,
+          "bevel": 0.04,
+          "profile": "round",
+          "material": "copper"
+        },
+        {
+          "type": "capsule",
+          "a": [0.25, 0.0],
+          "b": [0.50, 0.0],
+          "radius": 0.038,
+          "radial_array": 8,
+          "z_base": 0.44,
+          "height": 0.12,
+          "bevel": 0.036,
+          "profile": "round",
+          "material": "ceramic_white"
+        },
+        {
+          "type": "ring",
+          "radius": 0.27,
+          "thickness": 0.065,
+          "z_base": 0.48,
+          "height": 0.16,
+          "bevel": 0.034,
+          "profile": "round",
+          "material": "brushed_steel"
+        },
+        {
+          "type": "capsule",
+          "a": [0.16, 0.0],
+          "b": [0.27, 0.0],
+          "radius": 0.03,
+          "rotate_deg": 45.0,
+          "radial_array": 4,
+          "z_base": 0.56,
+          "height": 0.10,
+          "bevel": 0.028,
+          "profile": "round",
+          "material": "brass"
+        },
+        {
+          "type": "circle",
+          "radius": 0.185,
+          "z_base": 0.54,
+          "height": 0.22,
+          "bevel": 0.18,
+          "profile": "dome",
+          "material": "emissive_plasma",
+          "emissive": 1.45
+        },
+        {
+          "type": "circle",
+          "radius": 0.095,
+          "z_base": 0.72,
+          "height": 0.10,
+          "bevel": 0.09,
+          "profile": "dome",
+          "material": "emissive_cyan",
+          "emissive": 1.80
+        }
+      ]
+    }
+  ]
+}

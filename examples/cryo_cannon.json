@@ -1,0 +1,225 @@
+{
+  "name": "cryo_cannon",
+  "width": 128,
+  "height": 128,
+  "ssaa": 4,
+  "outline_px": 1.6,
+  "outline_color": "#0A0D12",
+  "light_dir": [-0.55, -0.65, 0.75],
+  "ambient": 0.27,
+  "ao_strength": 0.55,
+  "bloom_strength": 0.82,
+  "bloom_radius": 6.0,
+  "shadow_strength": 0.54,
+  "layers": [
+    {
+      "name": "base",
+      "shapes": [
+        {
+          "type": "rounded_rect",
+          "size": [0.22, 0.11],
+          "radius": 0.03,
+          "pos": [0.47, 0.47],
+          "rotate_deg": -45.0,
+          "radial_array": 4,
+          "z_base": 0.0,
+          "height": 0.19,
+          "bevel": 0.03,
+          "material": "rubber"
+        },
+        {
+          "type": "regular_polygon",
+          "sides": 8,
+          "radius": 0.70,
+          "corner_radius": 0.05,
+          "z_base": 0.0,
+          "height": 0.21,
+          "bevel": 0.07,
+          "profile": "chamfer",
+          "material": "slate_paint"
+        },
+        {
+          "type": "ring",
+          "radius": 0.56,
+          "thickness": 0.075,
+          "z_base": 0.18,
+          "height": 0.07,
+          "bevel": 0.03,
+          "material": "armor_plate"
+        },
+        {
+          "type": "rivets",
+          "ring_radius": 0.60,
+          "count": 8,
+          "start_angle_deg": 22.5,
+          "radius": 0.03,
+          "z_base": 0.22,
+          "height": 0.055,
+          "bevel": 0.03,
+          "profile": "dome",
+          "material": "brushed_steel"
+        }
+      ]
+    },
+    {
+      "name": "turret",
+      "shapes": [
+        {
+          "type": "capsule",
+          "a": [0.34, -0.22],
+          "b": [0.16, -0.50],
+          "radius": 0.052,
+          "mirror_x": true,
+          "z_base": 0.26,
+          "height": 0.16,
+          "bevel": 0.05,
+          "profile": "round",
+          "material": "copper"
+        },
+        {
+          "type": "capsule",
+          "a": [0.37, -0.18],
+          "b": [0.37, 0.26],
+          "radius": 0.145,
+          "mirror_x": true,
+          "z_base": 0.24,
+          "height": 0.28,
+          "bevel": 0.14,
+          "profile": "round",
+          "material": "emissive_cyan",
+          "emissive": 1.15
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.31, 0.09],
+          "radius": 0.035,
+          "pos": [0.37, -0.24],
+          "mirror_x": true,
+          "z_base": 0.34,
+          "height": 0.28,
+          "bevel": 0.035,
+          "material": "brushed_steel"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.31, 0.09],
+          "radius": 0.035,
+          "pos": [0.37, 0.32],
+          "mirror_x": true,
+          "z_base": 0.34,
+          "height": 0.28,
+          "bevel": 0.035,
+          "material": "brushed_steel"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.33, 0.075],
+          "radius": 0.02,
+          "pos": [0.37, 0.04],
+          "mirror_x": true,
+          "z_base": 0.36,
+          "height": 0.26,
+          "bevel": 0.028,
+          "material": "brass"
+        },
+        {
+          "type": "polygon",
+          "points": [
+            [-0.27, -0.74],
+            [0.27, -0.74],
+            [0.19, -0.34],
+            [-0.19, -0.34]
+          ],
+          "corner_radius": 0.035,
+          "z_base": 0.28,
+          "height": 0.24,
+          "bevel": 0.055,
+          "profile": "chamfer",
+          "material": "brushed_steel"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.42, 0.085],
+          "radius": 0.03,
+          "pos": [0.0, -0.70],
+          "z_base": 0.45,
+          "height": 0.10,
+          "bevel": 0.035,
+          "profile": "round",
+          "material": "emissive_cyan",
+          "emissive": 1.65
+        },
+        {
+          "type": "coil",
+          "size": [0.34, 0.24],
+          "turns": 4,
+          "rib_ratio": 0.56,
+          "vertical": true,
+          "rounding": 0.02,
+          "pos": [0.0, -0.45],
+          "z_base": 0.36,
+          "height": 0.20,
+          "bevel": 0.032,
+          "profile": "round",
+          "material": "ceramic_white"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.44, 0.62],
+          "radius": 0.09,
+          "pos": [0.0, 0.05],
+          "z_base": 0.26,
+          "height": 0.32,
+          "bevel": 0.07,
+          "profile": "chamfer",
+          "material": "armor_plate"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.30, 0.42],
+          "radius": 0.06,
+          "pos": [0.0, 0.04],
+          "z_base": 0.54,
+          "height": 0.09,
+          "bevel": 0.035,
+          "material": "ceramic_white"
+        },
+        {
+          "type": "vent_grill",
+          "size": [0.22, 0.14],
+          "slats": 3,
+          "slat_ratio": 0.45,
+          "vertical": false,
+          "radius": 0.012,
+          "pos": [0.0, 0.14],
+          "op": "subtract",
+          "height": 0.09,
+          "bevel": 0.012,
+          "material": "dark_steel"
+        },
+        {
+          "type": "circle",
+          "radius": 0.082,
+          "pos": [0.0, -0.06],
+          "z_base": 0.61,
+          "height": 0.07,
+          "bevel": 0.075,
+          "profile": "dome",
+          "material": "emissive_cyan",
+          "emissive": 1.35
+        },
+        {
+          "type": "ring",
+          "radius": 0.105,
+          "thickness": 0.028,
+          "pos": [0.0, -0.06],
+          "z_base": 0.61,
+          "height": 0.055,
+          "bevel": 0.015,
+          "profile": "round",
+          "material": "copper"
+        }
+      ]
+    }
+  ]
+}

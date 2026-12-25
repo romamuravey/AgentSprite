@@ -1,0 +1,272 @@
+{
+  "name": "sniper_turret",
+  "width": 128,
+  "height": 128,
+  "ssaa": 4,
+  "outline_px": 1.6,
+  "outline_color": "#0A0D12",
+  "light_dir": [-0.55, -0.65, 0.75],
+  "ambient": 0.27,
+  "ao_strength": 0.56,
+  "bloom_strength": 0.78,
+  "bloom_radius": 5.0,
+  "shadow_strength": 0.55,
+  "layers": [
+    {
+      "name": "base",
+      "shapes": [
+        {
+          "type": "rounded_rect",
+          "size": [0.22, 0.36],
+          "radius": 0.04,
+          "pos": [0.45, 0.45],
+          "rotate_deg": -45.0,
+          "radial_array": 4,
+          "z_base": 0.0,
+          "height": 0.18,
+          "bevel": 0.045,
+          "material": "armor_plate"
+        },
+        {
+          "type": "regular_polygon",
+          "sides": 8,
+          "radius": 0.64,
+          "corner_radius": 0.04,
+          "z_base": 0.0,
+          "height": 0.21,
+          "bevel": 0.065,
+          "material": "dark_steel"
+        },
+        {
+          "type": "gear",
+          "outer_radius": 0.52,
+          "teeth": 20,
+          "tooth_depth": 0.045,
+          "tooth_width": 0.45,
+          "z_base": 0.18,
+          "height": 0.06,
+          "bevel": 0.018,
+          "material": "gunmetal"
+        },
+        {
+          "type": "ring",
+          "radius": 0.44,
+          "thickness": 0.045,
+          "z_base": 0.21,
+          "height": 0.055,
+          "bevel": 0.02,
+          "profile": "round",
+          "material": "brushed_steel"
+        },
+        {
+          "type": "rivets",
+          "ring_radius": 0.68,
+          "count": 4,
+          "start_angle_deg": 45.0,
+          "radius": 0.036,
+          "z_base": 0.17,
+          "height": 0.06,
+          "bevel": 0.035,
+          "profile": "dome",
+          "material": "brass"
+        }
+      ]
+    },
+    {
+      "name": "turret",
+      "shapes": [
+        {
+          "type": "rounded_rect",
+          "size": [0.15, 0.72],
+          "radius": 0.025,
+          "pos": [0.0, -0.44],
+          "z_base": 0.29,
+          "height": 0.15,
+          "bevel": 0.03,
+          "material": "dark_steel"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.062, 0.74],
+          "radius": 0.018,
+          "pos": [0.064, -0.44],
+          "mirror_x": true,
+          "z_base": 0.34,
+          "height": 0.16,
+          "bevel": 0.026,
+          "profile": "chamfer",
+          "material": "brushed_steel"
+        },
+        {
+          "type": "rect",
+          "size": [0.034, 0.60],
+          "pos": [0.0, -0.44],
+          "z_base": 0.44,
+          "height": 0.04,
+          "bevel": 0.01,
+          "material": "emissive_amber",
+          "emissive": 0.95
+        },
+        {
+          "type": "vent_grill",
+          "size": [0.042, 0.36],
+          "slats": 6,
+          "slat_ratio": 0.48,
+          "vertical": false,
+          "radius": 0.008,
+          "pos": [0.068, -0.46],
+          "mirror_x": true,
+          "op": "subtract",
+          "height": 0.08,
+          "bevel": 0.01,
+          "material": "cast_iron"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.22, 0.07],
+          "radius": 0.02,
+          "pos": [0.0, -0.26],
+          "z_base": 0.34,
+          "height": 0.19,
+          "bevel": 0.025,
+          "material": "brass"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.21, 0.06],
+          "radius": 0.018,
+          "pos": [0.0, -0.58],
+          "z_base": 0.34,
+          "height": 0.18,
+          "bevel": 0.022,
+          "material": "brass"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.065, 0.14],
+          "radius": 0.015,
+          "pos": [0.075, -0.77],
+          "mirror_x": true,
+          "z_base": 0.33,
+          "height": 0.18,
+          "bevel": 0.025,
+          "material": "gunmetal"
+        },
+        {
+          "type": "polygon",
+          "points": [
+            [-0.20, -0.18],
+            [0.20, -0.18],
+            [0.27, 0.12],
+            [0.23, 0.44],
+            [-0.23, 0.44],
+            [-0.27, 0.12]
+          ],
+          "corner_radius": 0.045,
+          "z_base": 0.25,
+          "height": 0.32,
+          "bevel": 0.065,
+          "profile": "chamfer",
+          "material": "slate_paint"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.34, 0.18],
+          "radius": 0.035,
+          "pos": [0.0, 0.37],
+          "z_base": 0.29,
+          "height": 0.30,
+          "bevel": 0.045,
+          "material": "armor_plate"
+        },
+        {
+          "type": "vent_grill",
+          "size": [0.24, 0.10],
+          "slats": 3,
+          "slat_ratio": 0.45,
+          "vertical": false,
+          "radius": 0.01,
+          "pos": [0.0, 0.37],
+          "op": "subtract",
+          "height": 0.09,
+          "bevel": 0.012,
+          "material": "cast_iron"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.16, 0.40],
+          "radius": 0.03,
+          "pos": [0.0, 0.06],
+          "z_base": 0.55,
+          "height": 0.08,
+          "bevel": 0.03,
+          "material": "gunmetal"
+        },
+        {
+          "type": "rivets",
+          "from": [-0.19, -0.06],
+          "to": [-0.19, 0.24],
+          "count": 4,
+          "radius": 0.022,
+          "z_base": 0.56,
+          "height": 0.045,
+          "bevel": 0.022,
+          "profile": "dome",
+          "material": "brushed_steel"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.18, 0.36],
+          "radius": 0.04,
+          "pos": [0.28, -0.02],
+          "z_base": 0.34,
+          "height": 0.28,
+          "bevel": 0.045,
+          "material": "gunmetal"
+        },
+        {
+          "type": "capsule",
+          "a": [0.28, -0.14],
+          "b": [0.28, -0.25],
+          "radius": 0.07,
+          "z_base": 0.38,
+          "height": 0.22,
+          "bevel": 0.065,
+          "profile": "round",
+          "material": "brass"
+        },
+        {
+          "type": "circle",
+          "radius": 0.075,
+          "pos": [0.28, -0.02],
+          "z_base": 0.60,
+          "height": 0.06,
+          "bevel": 0.03,
+          "material": "glass_dark"
+        },
+        {
+          "type": "circle",
+          "radius": 0.048,
+          "pos": [0.28, -0.20],
+          "z_base": 0.58,
+          "height": 0.07,
+          "bevel": 0.045,
+          "profile": "dome",
+          "material": "emissive_amber",
+          "emissive": 1.55
+        },
+        {
+          "type": "circle",
+          "radius": 0.038,
+          "pos": [0.28, 0.08],
+          "z_base": 0.61,
+          "height": 0.05,
+          "bevel": 0.036,
+          "profile": "dome",
+          "material": "emissive_amber",
+          "emissive": 1.25
+        }
+      ]
+    }
+  ]
+}

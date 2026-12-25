@@ -1,0 +1,282 @@
+{
+  "name": "turret_basic",
+  "width": 128,
+  "height": 128,
+  "ssaa": 4,
+  "outline_px": 1.6,
+  "outline_color": "#0A0D12",
+  "light_dir": [-0.55, -0.65, 0.75],
+  "ambient": 0.27,
+  "ao_strength": 0.58,
+  "bloom_strength": 0.75,
+  "bloom_radius": 5.0,
+  "shadow_strength": 0.55,
+  "layers": [
+    {
+      "name": "base",
+      "shapes": [
+        {
+          "id": "base_plate",
+          "type": "regular_polygon",
+          "sides": 8,
+          "radius": 0.73,
+          "corner_radius": 0.045,
+          "z_base": 0.0,
+          "height": 0.20,
+          "bevel": 0.075,
+          "profile": "chamfer",
+          "material": "armor_plate"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.22, 0.14],
+          "radius": 0.03,
+          "pos": [0.0, 0.64],
+          "radial_array": 4,
+          "z_base": 0.0,
+          "height": 0.23,
+          "bevel": 0.035,
+          "material": "dark_steel"
+        },
+        {
+          "type": "regular_polygon",
+          "sides": 8,
+          "radius": 0.60,
+          "corner_radius": 0.03,
+          "z_base": 0.16,
+          "height": 0.06,
+          "bevel": 0.035,
+          "material": "gunmetal"
+        },
+        {
+          "type": "gear",
+          "outer_radius": 0.53,
+          "teeth": 16,
+          "tooth_depth": 0.055,
+          "tooth_width": 0.48,
+          "z_base": 0.18,
+          "height": 0.07,
+          "bevel": 0.02,
+          "material": "dark_steel"
+        },
+        {
+          "type": "ring",
+          "radius": 0.46,
+          "thickness": 0.05,
+          "z_base": 0.21,
+          "height": 0.06,
+          "bevel": 0.022,
+          "profile": "round",
+          "material": "brass"
+        },
+        {
+          "type": "circle",
+          "radius": 0.41,
+          "z_base": 0.19,
+          "height": 0.06,
+          "bevel": 0.02,
+          "material": "cast_iron"
+        },
+        {
+          "type": "rivets",
+          "ring_radius": 0.62,
+          "count": 8,
+          "start_angle_deg": 22.5,
+          "radius": 0.034,
+          "z_base": 0.19,
+          "height": 0.065,
+          "bevel": 0.034,
+          "profile": "dome",
+          "material": "bronze"
+        }
+      ]
+    },
+    {
+      "name": "turret",
+      "shapes": [
+        {
+          "id": "main_barrel",
+          "type": "capsule",
+          "a": [0.0, -0.06],
+          "b": [0.0, -0.71],
+          "radius": 0.088,
+          "z_base": 0.30,
+          "height": 0.18,
+          "bevel": 0.088,
+          "profile": "round",
+          "material": "gunmetal"
+        },
+        {
+          "type": "coil",
+          "size": [0.23, 0.27],
+          "turns": 5,
+          "rib_ratio": 0.56,
+          "vertical": true,
+          "rounding": 0.022,
+          "pos": [0.0, -0.42],
+          "z_base": 0.31,
+          "height": 0.20,
+          "bevel": 0.04,
+          "profile": "round",
+          "material": "brushed_steel"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.24, 0.14],
+          "radius": 0.025,
+          "pos": [0.0, -0.72],
+          "z_base": 0.30,
+          "height": 0.21,
+          "bevel": 0.04,
+          "profile": "chamfer",
+          "material": "brushed_steel"
+        },
+        {
+          "type": "rect",
+          "size": [0.065, 0.055],
+          "pos": [0.075, -0.72],
+          "mirror_x": true,
+          "op": "subtract",
+          "height": 0.11,
+          "bevel": 0.012,
+          "material": "cast_iron"
+        },
+        {
+          "type": "circle",
+          "radius": 0.048,
+          "pos": [0.0, -0.785],
+          "op": "subtract",
+          "height": 0.18,
+          "bevel": 0.015,
+          "material": "cast_iron"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.30, 0.14],
+          "radius": 0.03,
+          "pos": [0.0, -0.22],
+          "z_base": 0.28,
+          "height": 0.25,
+          "bevel": 0.04,
+          "material": "dark_steel"
+        },
+        {
+          "id": "turret_body",
+          "type": "polygon",
+          "points": [
+            [-0.24, -0.20],
+            [0.24, -0.20],
+            [0.34, 0.02],
+            [0.30, 0.36],
+            [-0.30, 0.36],
+            [-0.34, 0.02]
+          ],
+          "corner_radius": 0.05,
+          "z_base": 0.25,
+          "height": 0.32,
+          "bevel": 0.075,
+          "profile": "chamfer",
+          "material": "olive_paint"
+        },
+        {
+          "type": "rounded_rect",
+          "size": [0.13, 0.34],
+          "radius": 0.03,
+          "pos": [0.27, 0.10],
+          "mirror_x": true,
+          "z_base": 0.28,
+          "height": 0.31,
+          "bevel": 0.045,
+          "material": "armor_plate"
+        },
+        {
+          "type": "rivets",
+          "from": [0.27, -0.01],
+          "to": [0.27, 0.21],
+          "count": 3,
+          "radius": 0.022,
+          "mirror_x": true,
+          "z_base": 0.58,
+          "height": 0.045,
+          "bevel": 0.022,
+          "profile": "dome",
+          "material": "brass"
+        },
+        {
+          "type": "rect",
+          "size": [0.055, 0.12],
+          "pos": [0.15, -0.10],
+          "mirror_x": true,
+          "z_base": 0.56,
+          "height": 0.025,
+          "bevel": 0.01,
+          "material": "hazard_yellow"
+        },
+        {
+          "type": "vent_grill",
+          "size": [0.34, 0.14],
+          "slats": 4,
+          "slat_ratio": 0.45,
+          "vertical": false,
+          "radius": 0.012,
+          "pos": [0.0, 0.25],
+          "op": "subtract",
+          "height": 0.11,
+          "bevel": 0.014,
+          "material": "cast_iron"
+        },
+        {
+          "type": "circle",
+          "radius": 0.15,
+          "pos": [0.0, 0.04],
+          "z_base": 0.54,
+          "height": 0.09,
+          "bevel": 0.035,
+          "material": "gunmetal"
+        },
+        {
+          "type": "ring",
+          "radius": 0.12,
+          "thickness": 0.032,
+          "pos": [0.0, 0.04],
+          "z_base": 0.61,
+          "height": 0.05,
+          "bevel": 0.016,
+          "profile": "round",
+          "material": "brass"
+        },
+        {
+          "id": "status_lamp",
+          "type": "circle",
+          "radius": 0.072,
+          "pos": [0.0, 0.04],
+          "z_base": 0.62,
+          "height": 0.07,
+          "bevel": 0.068,
+          "profile": "dome",
+          "material": "emissive_amber",
+          "emissive": 1.35
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "lv2": {
+      "layer_additions": {
+        "turret": [
+          {
+            "type": "rounded_rect",
+            "size": [0.14, 0.22],
+            "radius": 0.03,
+            "pos": [0.37, 0.08],
+            "mirror_x": true,
+            "z_base": 0.30,
+            "height": 0.24,
+            "bevel": 0.04,
+            "material": "industrial_red"
+          }
+        ]
+      }
+    }
+  }
+}
