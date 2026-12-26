@@ -1,6 +1,17 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ProceduralTexture {
+    Stone,
+    Grass,
+    WoodGrain,
+    Fabric,
+    Water,
+    BrushedMetal,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MaterialDef {
     pub name: &'static str,
@@ -24,6 +35,11 @@ pub struct ResolvedMaterial {
     pub grain: f32,
     pub emissive_color: [f32; 3],
     pub default_emissive: f32,
+    pub texture: Option<ProceduralTexture>,
+    pub texture_scale: f32,
+    pub texture_strength: f32,
+    pub texture_bump: f32,
+    pub seed: u64,
 }
 
 impl From<&MaterialDef> for ResolvedMaterial {
@@ -36,12 +52,17 @@ impl From<&MaterialDef> for ResolvedMaterial {
             grain: m.grain,
             emissive_color: m.emissive_color,
             default_emissive: m.default_emissive,
+            texture: None,
+            texture_scale: 4.0,
+            texture_strength: 0.45,
+            texture_bump: 0.03,
+            seed: 0,
         }
     }
 }
 
 pub const MATERIALS: &[MaterialDef] = &[
-    // Metals & Armor (9)
+    // Metals & Armor (9) — v0.1.0 preserved intact
     MaterialDef {
         name: "gunmetal",
         category: "metal",
@@ -150,7 +171,7 @@ pub const MATERIALS: &[MaterialDef] = &[
         emissive_color: [0.0, 0.0, 0.0],
         default_emissive: 0.0,
     },
-    // Paints & Details (7)
+    // Paints & Details (7) — v0.1.0 preserved intact
     MaterialDef {
         name: "olive_paint",
         category: "paint_detail",
@@ -235,7 +256,7 @@ pub const MATERIALS: &[MaterialDef] = &[
         emissive_color: [0.0, 0.0, 0.0],
         default_emissive: 0.0,
     },
-    // Emissive (4)
+    // Emissive (4) — v0.1.0 preserved intact
     MaterialDef {
         name: "emissive_amber",
         category: "emissive",
@@ -284,6 +305,103 @@ pub const MATERIALS: &[MaterialDef] = &[
         emissive_color: [1.0, 0.18, 0.14],
         default_emissive: 1.0,
     },
+    // Organic, Natural & Stylized Fantasy Presets (8) — added in v1.0.0
+    MaterialDef {
+        name: "wood_oak",
+        category: "organic",
+        description: "Warm seasoned oak timber for crates, handles, planks, and medieval props",
+        albedo: [0.56, 0.37, 0.20],
+        metallic: 0.02,
+        roughness: 0.68,
+        edge_wear: 0.22,
+        grain: 0.18,
+        emissive_color: [0.0, 0.0, 0.0],
+        default_emissive: 0.0,
+    },
+    MaterialDef {
+        name: "stone_cobble",
+        category: "organic",
+        description: "Weathered neutral grey-slate cobblestone for tiles, walls, and rocks",
+        albedo: [0.46, 0.49, 0.52],
+        metallic: 0.05,
+        roughness: 0.78,
+        edge_wear: 0.30,
+        grain: 0.22,
+        emissive_color: [0.0, 0.0, 0.0],
+        default_emissive: 0.0,
+    },
+    MaterialDef {
+        name: "grass_lush",
+        category: "organic",
+        description: "Vibrant stylized meadow grass for seamless terrain tiles and foliage",
+        albedo: [0.30, 0.62, 0.26],
+        metallic: 0.02,
+        roughness: 0.74,
+        edge_wear: 0.12,
+        grain: 0.16,
+        emissive_color: [0.0, 0.0, 0.0],
+        default_emissive: 0.0,
+    },
+    MaterialDef {
+        name: "water_deep",
+        category: "organic",
+        description: "Reflective cerulean water for tiles, ponds, and liquid containers",
+        albedo: [0.16, 0.48, 0.74],
+        metallic: 0.10,
+        roughness: 0.14,
+        edge_wear: 0.15,
+        grain: 0.04,
+        emissive_color: [0.0, 0.0, 0.0],
+        default_emissive: 0.0,
+    },
+    MaterialDef {
+        name: "slime_green",
+        category: "organic",
+        description: "Glossy translucent-look emerald slime gel for RPG monsters and creatures",
+        albedo: [0.32, 0.84, 0.44],
+        metallic: 0.04,
+        roughness: 0.16,
+        edge_wear: 0.18,
+        grain: 0.02,
+        emissive_color: [0.12, 0.55, 0.24],
+        default_emissive: 0.0,
+    },
+    MaterialDef {
+        name: "fabric_crimson",
+        category: "organic",
+        description: "Matte woven crimson cloth for cloaks, tunics, banners, and scarves",
+        albedo: [0.68, 0.18, 0.24],
+        metallic: 0.02,
+        roughness: 0.86,
+        edge_wear: 0.10,
+        grain: 0.12,
+        emissive_color: [0.0, 0.0, 0.0],
+        default_emissive: 0.0,
+    },
+    MaterialDef {
+        name: "potion_ruby",
+        category: "organic",
+        description: "Rich glossy ruby-red elixir liquid for RPG health potions and gems",
+        albedo: [0.88, 0.16, 0.26],
+        metallic: 0.06,
+        roughness: 0.12,
+        edge_wear: 0.12,
+        grain: 0.02,
+        emissive_color: [0.95, 0.14, 0.22],
+        default_emissive: 0.0,
+    },
+    MaterialDef {
+        name: "gold",
+        category: "metal",
+        description: "Polished bright fantasy gold for hilts, coins, crowns, and trim",
+        albedo: [0.94, 0.74, 0.24],
+        metallic: 0.94,
+        roughness: 0.20,
+        edge_wear: 0.45,
+        grain: 0.06,
+        emissive_color: [0.0, 0.0, 0.0],
+        default_emissive: 0.0,
+    },
 ];
 
 pub fn find_material(name: &str) -> Option<&'static MaterialDef> {
@@ -294,6 +412,14 @@ pub fn find_material(name: &str) -> Option<&'static MaterialDef> {
 pub fn materials_catalog_json() -> Value {
     json!({
         "count": MATERIALS.len(),
-        "materials": MATERIALS
+        "materials": MATERIALS,
+        "procedural_textures": [
+            { "name": "stone", "description": "Voronoi cobblestones / rock cracks with mineral speckle (color + height bump)" },
+            { "name": "grass", "description": "Multi-scale organic turf patches and directional grass blades (color + height bump)" },
+            { "name": "wood_grain", "description": "Warped timber growth rings and longitudinal wood fibers (color + height bump)" },
+            { "name": "fabric", "description": "Perpendicular woven warp/weft cloth threads with soft folds (color + height bump)" },
+            { "name": "water", "description": "Tiling caustic ripples and soft wave undulations (color + height bump)" },
+            { "name": "brushed_metal", "description": "Anisotropic fine machined directional metal scratches (color + height bump)" }
+        ]
     })
 }

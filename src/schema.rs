@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use crate::materials::{find_material, ResolvedMaterial};
+use crate::materials::{find_material, ProceduralTexture, ResolvedMaterial};
 
 fn default_width() -> u32 {
     128
@@ -38,17 +38,35 @@ fn default_bloom_radius() -> f32 {
 fn default_shadow_strength() -> f32 {
     0.55
 }
+fn default_cel_bands() -> u32 {
+    3
+}
+fn default_dither_strength() -> f32 {
+    0.35
+}
+fn default_iso_y_offset() -> f32 {
+    0.22
+}
 fn default_true() -> bool {
     true
 }
 fn default_one_u32() -> u32 {
     1
 }
+fn default_one_f32() -> f32 {
+    1.0
+}
+fn default_scale_one() -> [f32; 2] {
+    [1.0, 1.0]
+}
 fn default_shape_height() -> f32 {
     0.25
 }
 fn default_bevel() -> f32 {
     0.04
+}
+fn default_smoothness() -> f32 {
+    0.08
 }
 fn default_round_radius() -> f32 {
     0.04
@@ -88,6 +106,36 @@ fn default_rib_ratio() -> f32 {
 }
 fn default_coil_rounding() -> f32 {
     0.02
+}
+fn default_start_width() -> f32 {
+    0.08
+}
+fn default_end_width() -> f32 {
+    0.025
+}
+fn default_bezier_segments() -> u32 {
+    24
+}
+fn default_spline_tension() -> f32 {
+    0.5
+}
+fn default_spline_subdivisions() -> u32 {
+    8
+}
+fn default_anim_frames() -> u32 {
+    4
+}
+fn default_anim_fps() -> u32 {
+    8
+}
+fn default_texture_scale() -> f32 {
+    4.0
+}
+fn default_texture_strength() -> f32 {
+    0.45
+}
+fn default_texture_bump() -> f32 {
+    0.035
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -140,6 +188,16 @@ pub struct CustomMaterial {
     pub edge_wear: Option<f32>,
     pub grain: Option<f32>,
     pub emissive_color: Option<ColorSpec>,
+    #[serde(default)]
+    pub texture: Option<ProceduralTexture>,
+    #[serde(default)]
+    pub texture_scale: Option<f32>,
+    #[serde(default)]
+    pub texture_strength: Option<f32>,
+    #[serde(default)]
+    pub texture_bump: Option<f32>,
+    #[serde(default)]
+    pub seed: Option<u64>,
 }
 
 impl MaterialSpec {
@@ -177,10 +235,36 @@ impl MaterialSpec {
                         mat.default_emissive = 1.0;
                     }
                 }
+                if let Some(t) = c.texture {
+                    mat.texture = Some(t);
+                }
+                if let Some(sc) = c.texture_scale {
+                    mat.texture_scale = sc.max(0.25);
+                }
+                if let Some(st) = c.texture_strength {
+                    mat.texture_strength = st.clamp(0.0, 2.0);
+                }
+                if let Some(tb) = c.texture_bump {
+                    mat.texture_bump = tb.clamp(0.0, 0.5);
+                }
+                if let Some(sd) = c.seed {
+                    mat.seed = sd;
+                }
                 Ok(mat)
             }
         }
     }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum RenderStyle {
+    #[default]
+    #[serde(rename = "pbr_25d")]
+    Pbr25d,
+    PixelArt,
+    CelShaded,
+    Isometric,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -190,6 +274,8 @@ pub enum ShapeOp {
     Add,
     Subtract,
     MaxHeight,
+    SmoothUnion,
+    SmoothSubtract,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -294,20 +380,48 @@ pub enum ShapeGeometry {
         #[serde(default = "default_thickness")]
         thickness: f32,
     },
+    /// v1.0.0: Quadratic (3 points) or cubic (4 points) Bézier stroke with variable start/end width
+    BezierStroke {
+        points: Vec<[f32; 2]>,
+        #[serde(default = "default_start_width")]
+        start_width: f32,
+        #[serde(default = "default_end_width")]
+        end_width: f32,
+        #[serde(default = "default_bezier_segments")]
+        segments: u32,
+    },
+    /// v1.0.0: Smooth closed Catmull-Rom organic contour through control points
+    SplinePolygon {
+        points: Vec<[f32; 2]>,
+        #[serde(default = "default_spline_tension")]
+        tension: f32,
+        #[serde(default = "default_spline_subdivisions")]
+        subdivisions: u32,
+        #[serde(default)]
+        corner_radius: f32,
+    },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ShapeSpec {
     #[serde(default)]
     pub id: Option<String>,
+    #[serde(default)]
+    pub group: Option<String>,
     #[serde(flatten)]
     pub geometry: ShapeGeometry,
     #[serde(default)]
     pub op: ShapeOp,
+    #[serde(default = "default_smoothness")]
+    pub smoothness: f32,
     #[serde(default)]
     pub pos: [f32; 2],
     #[serde(default)]
     pub rotate_deg: f32,
+    #[serde(default = "default_scale_one")]
+    pub scale: [f32; 2],
+    #[serde(default = "default_one_f32")]
+    pub opacity: f32,
     #[serde(default)]
     pub mirror_x: bool,
     #[serde(default)]
@@ -328,6 +442,16 @@ pub struct ShapeSpec {
     pub material: Option<MaterialSpec>,
     #[serde(default)]
     pub emissive: Option<f32>,
+    #[serde(default)]
+    pub texture: Option<ProceduralTexture>,
+    #[serde(default = "default_texture_scale")]
+    pub texture_scale: f32,
+    #[serde(default = "default_texture_strength")]
+    pub texture_strength: f32,
+    #[serde(default = "default_texture_bump")]
+    pub texture_bump: f32,
+    #[serde(default)]
+    pub seed: Option<u64>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -343,6 +467,8 @@ pub struct LayerSpec {
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct VariantSpec {
+    #[serde(default)]
+    pub render_style: Option<RenderStyle>,
     #[serde(default)]
     pub outline_px: Option<f32>,
     #[serde(default)]
@@ -365,6 +491,80 @@ pub struct VariantSpec {
     pub layer_additions: BTreeMap<String, Vec<ShapeSpec>>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum AnimationLayout {
+    #[default]
+    Strip,
+    Grid,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum EasingKind {
+    #[default]
+    Linear,
+    EaseInOut,
+    Sin,
+    Bounce,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AnimProperty {
+    OffsetX,
+    OffsetY,
+    RotationDeg,
+    ScaleX,
+    ScaleY,
+    Scale,
+    Opacity,
+    Emissive,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct AnimKeyframe {
+    pub t: f32,
+    pub value: f32,
+    #[serde(default)]
+    pub easing: Option<EasingKind>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct AnimTrack {
+    /// Target shape `id`, shape `group`, layer `name`, or `"*"` for all shapes
+    pub target: String,
+    pub property: AnimProperty,
+    #[serde(default)]
+    pub easing: EasingKind,
+    #[serde(default)]
+    pub keyframes: Vec<AnimKeyframe>,
+    #[serde(default)]
+    pub from: Option<f32>,
+    #[serde(default)]
+    pub to: Option<f32>,
+    #[serde(default)]
+    pub phase: f32,
+    #[serde(default)]
+    pub pivot: Option<[f32; 2]>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct AnimationSpecJson {
+    #[serde(default = "default_anim_frames")]
+    pub frames: u32,
+    #[serde(default = "default_anim_fps")]
+    pub fps: u32,
+    #[serde(rename = "loop", default = "default_true")]
+    pub is_loop: bool,
+    #[serde(default)]
+    pub layout: AnimationLayout,
+    #[serde(default)]
+    pub columns: Option<u32>,
+    #[serde(default)]
+    pub tracks: Vec<AnimTrack>,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct SpriteSpec {
     #[serde(default)]
@@ -373,10 +573,24 @@ pub struct SpriteSpec {
     pub width: u32,
     #[serde(default = "default_height")]
     pub height: u32,
+    #[serde(default)]
+    pub render_style: RenderStyle,
     #[serde(default = "default_ssaa")]
     pub ssaa: u32,
     #[serde(default)]
     pub pixel_size: Option<u32>,
+    #[serde(default)]
+    pub palette: Option<Vec<ColorSpec>>,
+    #[serde(default = "default_dither_strength")]
+    pub dither_strength: f32,
+    #[serde(default = "default_cel_bands")]
+    pub cel_bands: u32,
+    #[serde(default = "default_iso_y_offset")]
+    pub iso_y_offset: f32,
+    #[serde(default)]
+    pub seamless: bool,
+    #[serde(default)]
+    pub seed: u64,
     #[serde(default = "default_outline_px")]
     pub outline_px: f32,
     #[serde(default = "default_outline_color")]
@@ -399,6 +613,8 @@ pub struct SpriteSpec {
     pub layers: Vec<LayerSpec>,
     #[serde(default)]
     pub variants: BTreeMap<String, VariantSpec>,
+    #[serde(default)]
+    pub animation: Option<AnimationSpecJson>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -410,6 +626,15 @@ pub struct SheetItemSpec {
     pub layer: Option<String>,
     #[serde(default)]
     pub variant: Option<String>,
+    /// Optional: render as 2x2 seamless tile verification preview
+    #[serde(default)]
+    pub tile_2x2: bool,
+    /// Optional: render animation strip instead of static frame
+    #[serde(default)]
+    pub animate: bool,
+    /// Optional: nearest-neighbor integer upscale for crisp pixel-art display in showcase sheets
+    #[serde(default)]
+    pub pixel_upscale: Option<u32>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -444,6 +669,9 @@ impl SpriteSpec {
         })?;
 
         let mut out = self.clone();
+        if let Some(rs) = variant.render_style {
+            out.render_style = rs;
+        }
         if let Some(v) = variant.outline_px {
             out.outline_px = v;
         }
@@ -556,6 +784,9 @@ pub struct ValidationReport {
     pub warnings: Vec<String>,
     pub width: u32,
     pub height: u32,
+    pub render_style: RenderStyle,
+    pub seamless: bool,
+    pub has_animation: bool,
     pub layers: Vec<String>,
     pub variants: Vec<String>,
     pub total_shapes: usize,
@@ -582,10 +813,43 @@ pub fn validate_sprite(spec: &SpriteSpec) -> ValidationReport {
     if let Err(e) = spec.outline_color.to_rgb() {
         errors.push(format!("outline_color: {}", e));
     }
+    if let Some(pal) = &spec.palette {
+        if pal.is_empty() {
+            errors.push("palette cannot be empty when specified".to_string());
+        }
+        for (i, c) in pal.iter().enumerate() {
+            if let Err(e) = c.to_rgb() {
+                errors.push(format!("palette[{}]: {}", i, e));
+            }
+        }
+    }
+    if spec.cel_bands == 0 || spec.cel_bands > 8 {
+        errors.push(format!("cel_bands {} out of range (1..=8)", spec.cel_bands));
+    }
     let l_len = (spec.light_dir[0].powi(2) + spec.light_dir[1].powi(2) + spec.light_dir[2].powi(2))
         .sqrt();
     if l_len < 1e-4 {
         errors.push("light_dir cannot be zero vector".to_string());
+    }
+
+    if let Some(anim) = &spec.animation {
+        if anim.frames == 0 || anim.frames > 256 {
+            errors.push(format!("animation.frames {} out of range (1..=256)", anim.frames));
+        }
+        if anim.fps == 0 || anim.fps > 120 {
+            errors.push(format!("animation.fps {} out of range (1..=120)", anim.fps));
+        }
+        for (i, tr) in anim.tracks.iter().enumerate() {
+            if tr.target.trim().is_empty() {
+                errors.push(format!("animation.tracks[{}]: target cannot be empty", i));
+            }
+            if tr.keyframes.is_empty() && tr.from.is_none() && tr.to.is_none() {
+                errors.push(format!(
+                    "animation.tracks[{}]: specify keyframes or from/to values",
+                    i
+                ));
+            }
+        }
     }
 
     let mut total_shapes = 0usize;
@@ -602,6 +866,12 @@ pub fn validate_sprite(spec: &SpriteSpec) -> ValidationReport {
         }
         if s.bevel < 0.0 {
             errors.push(format!("{}[{}]: bevel must be >= 0", ctx, idx));
+        }
+        if s.smoothness < 0.0 {
+            errors.push(format!("{}[{}]: smoothness must be >= 0", ctx, idx));
+        }
+        if s.scale[0].abs() < 1e-4 || s.scale[1].abs() < 1e-4 {
+            errors.push(format!("{}[{}]: scale components must be non-zero", ctx, idx));
         }
         if let Some(m) = &s.material {
             if let Err(e) = m.resolve() {
@@ -701,6 +971,33 @@ pub fn validate_sprite(spec: &SpriteSpec) -> ValidationReport {
                     errors.push(format!("{}[{}]: line thickness must be positive", ctx, idx));
                 }
             }
+            ShapeGeometry::BezierStroke {
+                points,
+                start_width,
+                end_width,
+                ..
+            } => {
+                if points.len() < 2 || points.len() > 4 {
+                    errors.push(format!(
+                        "{}[{}]: bezier_stroke requires 2..=4 control points (3=quadratic, 4=cubic)",
+                        ctx, idx
+                    ));
+                }
+                if *start_width <= 0.0 || *end_width <= 0.0 {
+                    errors.push(format!(
+                        "{}[{}]: bezier_stroke start_width and end_width must be positive",
+                        ctx, idx
+                    ));
+                }
+            }
+            ShapeGeometry::SplinePolygon { points, .. } => {
+                if points.len() < 3 {
+                    errors.push(format!(
+                        "{}[{}]: spline_polygon requires at least 3 control points",
+                        ctx, idx
+                    ));
+                }
+            }
         }
     };
 
@@ -723,6 +1020,9 @@ pub fn validate_sprite(spec: &SpriteSpec) -> ValidationReport {
         warnings,
         width: spec.width,
         height: spec.height,
+        render_style: spec.render_style,
+        seamless: spec.seamless,
+        has_animation: spec.animation.is_some(),
         layers: spec.layers.iter().map(|l| l.name.clone()).collect(),
         variants: spec.variants.keys().cloned().collect(),
         total_shapes,
@@ -731,19 +1031,32 @@ pub fn validate_sprite(spec: &SpriteSpec) -> ValidationReport {
 
 pub fn schema_json() -> Value {
     json!({
-        "format": "AgentSprite 2.5D SDF Sprite JSON v1",
+        "format": "AgentSprite Universal 2D/2.5D SDF Sprite JSON v1.0.0",
         "coordinate_system": {
             "range": "[-1.0, 1.0] on both X and Y axes, centered at [0.0, 0.0]",
-            "axes": "X: -1 left -> +1 right; Y: -1 top -> +1 bottom (standard top-down canvas)",
-            "safe_framing": "Keep geometry inside [-0.84, +0.84] so outline and bloom stay clear of frame borders (edge_touch_pixels == 0)"
+            "axes": "X: -1 left -> +1 right; Y: -1 top -> +1 bottom (in isometric mode: u,v ground plane projected 2:1 with vertical extrusion z)",
+            "safe_framing": "Keep non-tile sprites inside [-0.84, +0.84] so outline and bloom stay clear of frame borders (edge_touch_pixels == 0)"
+        },
+        "render_styles": {
+            "pbr_25d": "Default 4x SSAA 2.5D heightmap + Sobel normals + GGX PBR + studio HDRI + AO + shadows + bloom + outline",
+            "pixel_art": "Crisp 1x non-AA sampling, optional palette quantization, Bayer 4x4 dithering, and clean 1px outline (16x16/32x32/64x64)",
+            "cel_shaded": "4x SSAA stylized 2-3 band toon shading, clean glossy highlight, rim accent, and crisp ink outline",
+            "isometric": "True 2:1 isometric projection with 3D vertical prism extrusion of any SDF shape (top/left/right face lighting + procedural textures)"
         },
         "top_level_fields": {
             "name": "optional string",
             "width": "u32 (default 128)",
             "height": "u32 (default 128)",
-            "ssaa": "u32 1..=8 (default 4 -> 512x512 internal render for 128x128)",
-            "pixel_size": "optional u32 (e.g. 2 or 4 for pixel-art snapping)",
-            "outline_px": "f32 output-pixel silhouette outline width (default 1.5)",
+            "render_style": "'pbr_25d' (default) | 'pixel_art' | 'cel_shaded' | 'isometric'",
+            "ssaa": "u32 1..=8 (default 4; ignored/forced 1 in pixel_art)",
+            "pixel_size": "optional u32 post-pixelate block size",
+            "palette": "optional array of #RRGGBB colors for pixel_art palette quantization",
+            "dither_strength": "f32 0..1 Bayer 4x4 dithering strength in pixel_art (default 0.35)",
+            "cel_bands": "u32 1..=8 shading bands in cel_shaded (default 3)",
+            "iso_y_offset": "f32 vertical screen center offset in isometric mode (default 0.22)",
+            "seamless": "bool (default false) - periodic toroidal X/Y wrapping for shapes, procedural textures, normals, AO, and bloom",
+            "seed": "u64 deterministic seed for procedural textures (default 0)",
+            "outline_px": "f32 output-pixel silhouette outline width (default 1.5; 1px crisp in pixel_art)",
             "outline_color": "#RRGGBB or [r,g,b] (default '#0A0D12')",
             "light_dir": "[x,y,z] (default [-0.55, -0.65, 0.75])",
             "ambient": "f32 (default 0.26)",
@@ -751,9 +1064,10 @@ pub fn schema_json() -> Value {
             "bloom_strength": "f32 (default 0.72)",
             "bloom_radius": "f32 output pixels (default 5.0)",
             "shadow_strength": "f32 (default 0.55)",
-            "shapes": "array of ShapeSpec (for single-layer sprites)",
-            "layers": "array of { name, visible?, z_offset?, shapes: ShapeSpec[] } (e.g. base + turret)",
-            "variants": "map of variant_name -> { remove_ids?, override_shapes?, add_shapes?, layer_additions?, outline_color?, ... }"
+            "shapes": "array of ShapeSpec",
+            "layers": "array of { name, visible?, z_offset?, shapes: ShapeSpec[] }",
+            "variants": "map of variant_name -> overrides/additions",
+            "animation": "{ frames:4, fps:8, loop:true, layout:'strip'|'grid', columns?, tracks:[{ target, property, easing?, keyframes? | from/to, phase?, pivot? }] }"
         },
         "primitives": {
             "rect": "{ type:'rect', size:[w,h] }",
@@ -767,46 +1081,34 @@ pub fn schema_json() -> Value {
             "vent_grill": "{ type:'vent_grill', size:[w,h], slats?:5, slat_ratio?:0.45, vertical?:false, radius?:0.012 }",
             "rivets": "{ type:'rivets', radius?:0.026, ring_radius?:r, count?:8, start_angle_deg?:0, from?:[x,y], to?:[x,y], points?:[[x,y],...] }",
             "coil": "{ type:'coil', size:[w,h], turns?:5, rib_ratio?:0.58, vertical?:true, rounding?:0.02 }",
-            "line": "{ type:'line', a:[x1,y1], b:[x2,y2], thickness?:0.04 }"
+            "line": "{ type:'line', a:[x1,y1], b:[x2,y2], thickness?:0.04 }",
+            "bezier_stroke": "{ type:'bezier_stroke', points:[[x0,y0],[x1,y1],[x2,y2](,[x3,y3])], start_width?:0.08, end_width?:0.025, segments?:24 }",
+            "spline_polygon": "{ type:'spline_polygon', points:[[x,y],...], tension?:0.5, subdivisions?:8, corner_radius?:0.0 }"
         },
         "shape_modifiers": {
-            "id": "optional string for variant override/removal",
-            "op": "'add' (default) | 'subtract' (carves groove or punches through-hole) | 'max_height'",
+            "id": "optional string (for variants & animation target)",
+            "group": "optional string (for animation group target)",
+            "op": "'add' | 'subtract' | 'max_height' | 'smooth_union' | 'smooth_subtract'",
+            "smoothness": "f32 polynomial smin k for smooth_union/smooth_subtract (default 0.08)",
             "pos": "[x, y] (default [0, 0])",
             "rotate_deg": "f32 degrees clockwise (default 0)",
-            "mirror_x": "bool (mirrors across X=0)",
-            "mirror_y": "bool (mirrors across Y=0)",
-            "radial_array": "u32 N>=1 repeats around radial_center",
-            "radial_center": "[x, y] (default [0, 0])",
-            "z_base": "f32 starting elevation (default 0.0)",
-            "height": "f32 vertical thickness (default 0.25)",
-            "bevel": "f32 chamfer/fillet width in normalized coords (default 0.04)",
-            "profile": "'chamfer' (default) | 'round' (cylindrical barrels) | 'dome' (orbs/rivets) | 'flat'",
-            "material": "preset name (see `agentsprite materials`) or { base?, color?, metallic?, roughness?, edge_wear?, grain?, emissive_color? }",
-            "emissive": "optional f32 glow intensity (emissive_* presets glow automatically at 1.0)"
+            "scale": "[sx, sy] (default [1, 1])",
+            "opacity": "f32 0..1 (default 1.0)",
+            "mirror_x": "bool",
+            "mirror_y": "bool",
+            "radial_array": "u32 N>=1",
+            "z_base": "f32 (default 0.0)",
+            "height": "f32 (default 0.25)",
+            "bevel": "f32 (default 0.04)",
+            "profile": "'chamfer' | 'round' | 'dome' | 'flat'",
+            "material": "preset name or { base?, color?, metallic?, roughness?, edge_wear?, grain?, emissive_color?, texture?, texture_scale?, texture_strength?, texture_bump?, seed? }",
+            "texture": "'stone' | 'grass' | 'wood_grain' | 'fabric' | 'water' | 'brushed_metal'",
+            "texture_scale": "f32 tiling frequency (default 4.0; integer-rounded when seamless=true)",
+            "texture_strength": "f32 albedo modulation strength (default 0.45)",
+            "texture_bump": "f32 heightmap bump amplitude (default 0.035)",
+            "emissive": "optional f32 glow intensity"
         },
-        "example": {
-            "name": "mini_turret",
-            "width": 128,
-            "height": 128,
-            "ssaa": 4,
-            "layers": [
-                {
-                    "name": "base",
-                    "shapes": [
-                        { "type": "regular_polygon", "sides": 8, "radius": 0.66, "corner_radius": 0.04, "z_base": 0.0, "height": 0.22, "bevel": 0.06, "material": "armor_plate" },
-                        { "type": "rivets", "ring_radius": 0.54, "count": 8, "radius": 0.032, "z_base": 0.20, "height": 0.06, "bevel": 0.03, "profile": "dome", "material": "brass" }
-                    ]
-                },
-                {
-                    "name": "turret",
-                    "shapes": [
-                        { "type": "capsule", "a": [0.0, -0.15], "b": [0.0, -0.74], "radius": 0.085, "z_base": 0.26, "height": 0.17, "bevel": 0.085, "profile": "round", "material": "gunmetal" },
-                        { "type": "rounded_rect", "size": [0.46, 0.50], "radius": 0.09, "pos": [0.0, 0.04], "z_base": 0.22, "height": 0.28, "bevel": 0.06, "material": "olive_paint" },
-                        { "type": "circle", "radius": 0.065, "pos": [0.0, 0.06], "z_base": 0.50, "height": 0.06, "bevel": 0.05, "profile": "dome", "material": "emissive_amber", "emissive": 1.2 }
-                    ]
-                }
-            ]
-        }
+        "animation_properties": ["offset_x", "offset_y", "rotation_deg", "scale_x", "scale_y", "scale", "opacity", "emissive"],
+        "animation_easings": ["linear", "ease_in_out", "sin", "bounce"]
     })
 }

@@ -5,9 +5,10 @@ use std::time::Instant;
 use serde_json::{json, Value};
 
 use crate::analyze::analyze_image;
+use crate::animate::render_animation_sheet;
 use crate::materials::materials_catalog_json;
 use crate::png::{read_png_file, write_png_file};
-use crate::render::render_sprite;
+use crate::render::{render_sprite, tile_image_2x2};
 use crate::schema::{schema_json, validate_sprite, SheetConfig, SpriteSpec};
 use crate::sheet_runner::render_sheet_from_path_or_config;
 
@@ -54,7 +55,6 @@ pub fn handle_jsonrpc_request(req: &Value) -> Option<Value> {
     let method = req.get("method").and_then(|m| m.as_str()).unwrap_or("");
     let params = req.get("params").cloned().unwrap_or(Value::Null);
 
-    // Notifications (no id) do not receive a JSON-RPC response
     if id.is_none() || method.starts_with("notifications/") {
         return None;
     }
@@ -134,7 +134,7 @@ fn tool_definitions() -> Value {
     json!([
         {
             "name": "get_schema",
-            "description": "Return the compact AgentSprite 2.5D SDF sprite JSON schema, coordinate conventions, primitives, modifiers, and a working turret example.",
+            "description": "Return the AgentSprite v1.0.0 universal 2D/2.5D SDF sprite JSON schema: all 14 primitives (including bezier_stroke, spline_polygon), smooth CSG (smooth_union/smooth_subtract), render_style (pbr_25d, pixel_art, cel_shaded, isometric), procedural textures, seamless tiling, and parametric animation.",
             "inputSchema": {
                 "type": "object",
                 "properties": {},
@@ -143,7 +143,7 @@ fn tool_definitions() -> Value {
         },
         {
             "name": "list_materials",
-            "description": "List all 20 built-in industrial/dieselpunk PBR materials (metals, paints, details, and emissives) with their albedo, metallic, roughness, edge_wear, grain, and emissive parameters.",
+            "description": "List all built-in PBR and stylized materials (industrial metals, paints, emissives, and organic/fantasy presets) plus the 6 deterministic procedural surface textures (stone, grass, wood_grain, fabric, water, brushed_metal).",
             "inputSchema": {
                 "type": "object",
                 "properties": {},
@@ -152,7 +152,7 @@ fn tool_definitions() -> Value {
         },
         {
             "name": "validate_sprite",
-            "description": "Validate an AgentSprite JSON specification (either inline object or file path) before rendering.",
+            "description": "Validate an AgentSprite v1.0.0 JSON specification (inline object or file path), checking primitives, smooth CSG, palette, render_style, seamless config, and animation tracks.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -163,7 +163,7 @@ fn tool_definitions() -> Value {
         },
         {
             "name": "render_sprite",
-            "description": "Render an AgentSprite JSON spec (inline or from file) into a studio top-down RGBA PNG with 2.5D normal/bevel shading, AO, shadows, PBR specular, bloom, and silhouette outline, returning quality analysis metrics.",
+            "description": "Render an AgentSprite JSON spec (inline or file) into an RGBA PNG in any render_style (pbr_25d, pixel_art, cel_shaded, isometric), with optional layer, variant, 2x2 seamless tile preview, and quality analysis metrics.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -172,14 +172,31 @@ fn tool_definitions() -> Value {
                     "output_path": { "type": "string", "description": "Destination .png file path" },
                     "layer": { "type": "string", "description": "Optional single layer name to render (e.g. 'base' or 'turret')" },
                     "variant": { "type": "string", "description": "Optional variant name to apply (e.g. 'lv2', 'evo_a')" },
+                    "tile_2x2": { "type": "boolean", "description": "If true, outputs a 2x2 tiled seamless verification PNG (default false)" },
                     "analyze": { "type": "boolean", "description": "Include analyze_png metrics in response (default true)" }
                 },
                 "required": ["output_path"]
             }
         },
         {
+            "name": "render_animation",
+            "description": "Render a parametric frame-by-frame animation from a sprite JSON 'animation' section into a PNG spritesheet (strip or grid) plus companion Unity/Godot/Aseprite-ready frame metadata .json.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "sprite": { "type": "object", "description": "Inline SpriteSpec JSON object containing an 'animation' section" },
+                    "input_path": { "type": "string", "description": "Path to input sprite .json file containing an 'animation' section" },
+                    "output_path": { "type": "string", "description": "Destination spritesheet .png file path" },
+                    "meta_path": { "type": "string", "description": "Optional companion metadata .json path (defaults to output_path with .json extension)" },
+                    "layer": { "type": "string", "description": "Optional single layer name to animate" },
+                    "variant": { "type": "string", "description": "Optional variant name to apply" }
+                },
+                "required": ["output_path"]
+            }
+        },
+        {
             "name": "render_sheet",
-            "description": "Render a batch of sprites/variants/layers and assemble them onto a labeled dark (#0E1218) preview contact-sheet PNG.",
+            "description": "Render a batch of multi-style sprites, variants, 2x2 seamless tile checks, upscaled pixel art, or animation strips onto a labeled dark (#0E1218) contact-sheet PNG.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -221,6 +238,12 @@ fn load_sprite_arg(args: &Value, path_key: &str) -> Result<SpriteSpec, String> {
     Err(format!("Provide either 'sprite' object or '{}' file path", path_key))
 }
 
+fn default_meta_path(png_path: &Path) -> PathBuf {
+    let mut p = png_path.to_path_buf();
+    p.set_extension("json");
+    p
+}
+
 fn dispatch_tool(name: &str, args: &Value) -> Result<Value, String> {
     match name {
         "get_schema" => Ok(schema_json()),
@@ -242,30 +265,84 @@ fn dispatch_tool(name: &str, args: &Value) -> Result<Value, String> {
                 .ok_or("Missing required 'output_path'")?;
             let layer = args.get("layer").and_then(|v| v.as_str());
             let variant = args.get("variant").and_then(|v| v.as_str());
+            let do_tile = args
+                .get("tile_2x2")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
             let do_analyze = args
                 .get("analyze")
                 .and_then(|v| v.as_bool())
                 .unwrap_or(true);
 
             let t0 = Instant::now();
-            let img = render_sprite(&spec, layer, variant)?;
-            write_png_file(Path::new(out_path_str), &img)?;
+            let rendered = render_sprite(&spec, layer, variant)?;
+            let out_img = if do_tile {
+                tile_image_2x2(&rendered)
+            } else {
+                rendered
+            };
+            write_png_file(Path::new(out_path_str), &out_img)?;
             let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
 
             let analysis = if do_analyze {
-                Some(analyze_image(&img))
+                Some(analyze_image(&out_img))
             } else {
                 None
             };
 
             Ok(json!({
                 "output_path": out_path_str,
-                "width": img.width,
-                "height": img.height,
+                "width": out_img.width,
+                "height": out_img.height,
+                "render_style": spec.render_style,
                 "layer": layer,
                 "variant": variant,
+                "tile_2x2": do_tile,
                 "render_ms": (elapsed_ms * 100.0).round() / 100.0,
                 "analysis": analysis
+            }))
+        }
+        "render_animation" => {
+            let spec = load_sprite_arg(args, "input_path")?;
+            let report = validate_sprite(&spec);
+            if !report.valid {
+                return Err(format!("Validation failed: {:?}", report.errors));
+            }
+            let out_path_str = args
+                .get("output_path")
+                .and_then(|v| v.as_str())
+                .ok_or("Missing required 'output_path'")?;
+            let out_path = Path::new(out_path_str);
+            let meta_path = args
+                .get("meta_path")
+                .and_then(|v| v.as_str())
+                .map(PathBuf::from)
+                .unwrap_or_else(|| default_meta_path(out_path));
+            let layer = args.get("layer").and_then(|v| v.as_str());
+            let variant = args.get("variant").and_then(|v| v.as_str());
+            let image_name = out_path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or(out_path_str);
+
+            let t0 = Instant::now();
+            let (sheet_img, meta) = render_animation_sheet(&spec, layer, variant, image_name)?;
+            write_png_file(out_path, &sheet_img)?;
+            if let Some(parent) = meta_path.parent() {
+                if !parent.as_os_str().is_empty() {
+                    std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+                }
+            }
+            let meta_json = serde_json::to_string_pretty(&meta).map_err(|e| e.to_string())?;
+            std::fs::write(&meta_path, meta_json)
+                .map_err(|e| format!("Failed to write '{}': {}", meta_path.display(), e))?;
+            let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
+
+            Ok(json!({
+                "output_path": out_path_str,
+                "meta_path": meta_path.to_string_lossy(),
+                "render_ms": (elapsed_ms * 100.0).round() / 100.0,
+                "metadata": meta
             }))
         }
         "render_sheet" => {
