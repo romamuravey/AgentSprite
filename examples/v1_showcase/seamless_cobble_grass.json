@@ -1,0 +1,135 @@
+{
+  "name": "seamless_cobble_grass",
+  "width": 64,
+  "height": 64,
+  "render_style": "pbr_25d",
+  "ssaa": 4,
+  "seamless": true,
+  "seed": 108,
+  "outline_px": 0.0,
+  "light_dir": [-0.52, -0.62, 0.78],
+  "ambient": 0.30,
+  "ao_strength": 0.55,
+  "shadow_strength": 0.45,
+  "shapes": [
+    {
+      "type": "rect",
+      "size": [2.4, 2.4],
+      "z_base": 0.0,
+      "height": 0.20,
+      "bevel": 0.0,
+      "material": "grass_lush",
+      "texture": "grass",
+      "texture_scale": 4.0,
+      "texture_strength": 0.72,
+      "texture_bump": 0.038
+    },
+    {
+      "type": "spline_polygon",
+      "points": [
+        [-0.36, -0.24],
+        [0.05, -0.34],
+        [0.36, -0.14],
+        [0.30, 0.22],
+        [-0.08, 0.30],
+        [-0.38, 0.12]
+      ],
+      "pos": [-0.36, -0.38],
+      "z_base": 0.16,
+      "height": 0.14,
+      "bevel": 0.12,
+      "profile": "dome",
+      "material": "stone_cobble",
+      "texture": "stone",
+      "texture_scale": 3.0,
+      "texture_strength": 0.65,
+      "texture_bump": 0.03
+    },
+    {
+      "type": "spline_polygon",
+      "points": [
+        [-0.30, -0.20],
+        [0.10, -0.26],
+        [0.32, 0.04],
+        [0.14, 0.28],
+        [-0.26, 0.22]
+      ],
+      "pos": [0.46, 0.18],
+      "z_base": 0.16,
+      "height": 0.14,
+      "bevel": 0.11,
+      "profile": "dome",
+      "material": "stone_cobble",
+      "texture": "stone",
+      "texture_scale": 4.0,
+      "texture_strength": 0.60,
+      "texture_bump": 0.03
+    },
+    {
+      "type": "spline_polygon",
+      "points": [
+        [-0.26, -0.18],
+        [0.08, -0.24],
+        [0.28, -0.02],
+        [0.18, 0.22],
+        [-0.20, 0.18]
+      ],
+      "pos": [0.92, -0.62],
+      "z_base": 0.16,
+      "height": 0.13,
+      "bevel": 0.10,
+      "profile": "dome",
+      "material": "stone_cobble",
+      "texture": "stone",
+      "texture_scale": 4.0,
+      "texture_strength": 0.58,
+      "texture_bump": 0.028
+    },
+    {
+      "type": "spline_polygon",
+      "points": [
+        [-0.24, -0.18],
+        [0.12, -0.22],
+        [0.26, 0.06],
+        [0.04, 0.24],
+        [-0.24, 0.14]
+      ],
+      "pos": [-0.30, 0.88],
+      "z_base": 0.16,
+      "height": 0.13,
+      "bevel": 0.10,
+      "profile": "dome",
+      "material": "stone_cobble",
+      "texture": "stone",
+      "texture_scale": 3.0,
+      "texture_strength": 0.62,
+      "texture_bump": 0.028
+    },
+    {
+      "type": "circle",
+      "radius": 0.11,
+      "pos": [0.22, -0.66],
+      "z_base": 0.17,
+      "height": 0.09,
+      "bevel": 0.08,
+      "profile": "dome",
+      "material": "stone_cobble",
+      "texture": "stone",
+      "texture_scale": 4.0,
+      "texture_strength": 0.5
+    },
+    {
+      "type": "circle",
+      "radius": 0.09,
+      "pos": [-0.74, 0.34],
+      "z_base": 0.17,
+      "height": 0.08,
+      "bevel": 0.07,
+      "profile": "dome",
+      "material": "stone_cobble",
+      "texture": "stone",
+      "texture_scale": 4.0,
+      "texture_strength": 0.5
+    }
+  ]
+}

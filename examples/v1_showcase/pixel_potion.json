@@ -1,0 +1,109 @@
+{
+  "name": "pixel_potion",
+  "width": 32,
+  "height": 32,
+  "render_style": "pixel_art",
+  "outline_px": 1.0,
+  "outline_color": "#120D1A",
+  "dither_strength": 0.45,
+  "palette": [
+    "#120D1A",
+    "#471226",
+    "#8E1B38",
+    "#D92B4B",
+    "#FF637D",
+    "#FFC2CE",
+    "#5E3A22",
+    "#A66D3B",
+    "#DFAC72",
+    "#5E7D96",
+    "#A9CBE0",
+    "#FFFFFF"
+  ],
+  "light_dir": [-0.55, -0.60, 0.75],
+  "ambient": 0.30,
+  "shapes": [
+    {
+      "type": "rounded_rect",
+      "size": [0.30, 0.32],
+      "radius": 0.05,
+      "pos": [0.0, -0.62],
+      "z_base": 0.06,
+      "height": 0.22,
+      "bevel": 0.08,
+      "profile": "round",
+      "material": "wood_oak"
+    },
+    {
+      "type": "rounded_rect",
+      "size": [0.46, 0.16],
+      "radius": 0.05,
+      "pos": [0.0, -0.42],
+      "z_base": 0.10,
+      "height": 0.24,
+      "bevel": 0.08,
+      "profile": "round",
+      "material": {
+        "color": "#A9CBE0",
+        "roughness": 0.2,
+        "metallic": 0.1
+      }
+    },
+    {
+      "type": "rounded_rect",
+      "size": [0.30, 0.34],
+      "radius": 0.05,
+      "pos": [0.0, -0.24],
+      "z_base": 0.08,
+      "height": 0.24,
+      "bevel": 0.12,
+      "profile": "round",
+      "material": {
+        "color": "#A9CBE0",
+        "roughness": 0.2,
+        "metallic": 0.1
+      }
+    },
+    {
+      "type": "circle",
+      "radius": 0.56,
+      "pos": [0.0, 0.22],
+      "op": "smooth_union",
+      "smoothness": 0.10,
+      "z_base": 0.08,
+      "height": 0.42,
+      "bevel": 0.46,
+      "profile": "dome",
+      "material": {
+        "color": "#A9CBE0",
+        "roughness": 0.2,
+        "metallic": 0.1
+      }
+    },
+    {
+      "type": "circle",
+      "radius": 0.46,
+      "pos": [0.0, 0.24],
+      "z_base": 0.26,
+      "height": 0.34,
+      "bevel": 0.40,
+      "profile": "dome",
+      "material": "potion_ruby"
+    },
+    {
+      "type": "capsule",
+      "a": [-0.24, 0.04],
+      "b": [-0.14, -0.06],
+      "radius": 0.065,
+      "z_base": 0.62,
+      "height": 0.06,
+      "bevel": 0.02,
+      "profile": "flat",
+      "material": {
+        "color": "#FFFFFF",
+        "roughness": 0.1,
+        "metallic": 0.0
+      }
+    }
+  ]
+}

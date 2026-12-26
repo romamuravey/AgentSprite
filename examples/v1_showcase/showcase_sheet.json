@@ -1,0 +1,40 @@
+{
+  "title": "AGENTSPRITE V1.0.0 MULTI-STYLE SHOWCASE",
+  "columns": 3,
+  "padding": 20,
+  "background": "#0E1218",
+  "items": [
+    {
+      "sprite": "cel_slime.json",
+      "label": "CEL_SHADED: SLIME"
+    },
+    {
+      "sprite": "pixel_potion.json",
+      "pixel_upscale": 4,
+      "label": "PIXEL 32X32: POTION"
+    },
+    {
+      "sprite": "pixel_sword.json",
+      "pixel_upscale": 4,
+      "label": "PIXEL 32X32: SWORD"
+    },
+    {
+      "sprite": "seamless_cobble_grass.json",
+      "tile_2x2": true,
+      "label": "SEAMLESS TILE (2X2)"
+    },
+    {
+      "sprite": "iso_crate.json",
+      "label": "ISOMETRIC 2:1 CRATE"
+    },
+    {
+      "sprite": "../turret_basic.json",
+      "label": "PBR 2.5D: TURRET"
+    },
+    {
+      "sprite": "cel_slime.json",
+      "animate": true,
+      "label": "ANIMATION STRIP: CEL SLIME IDLE (4 FRAMES @ 8 FPS)"
+    }
+  ]
+}

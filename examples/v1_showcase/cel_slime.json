@@ -1,0 +1,263 @@
+{
+  "name": "cel_slime",
+  "width": 128,
+  "height": 128,
+  "render_style": "cel_shaded",
+  "ssaa": 4,
+  "cel_bands": 3,
+  "outline_px": 2.1,
+  "outline_color": "#111A1E",
+  "light_dir": [-0.50, -0.68, 0.72],
+  "ambient": 0.28,
+  "ao_strength": 0.40,
+  "shadow_strength": 0.38,
+  "bloom_strength": 0.45,
+  "shapes": [
+    {
+      "id": "slime_body",
+      "group": "slime",
+      "type": "spline_polygon",
+      "points": [
+        [-0.58, 0.44],
+        [-0.56, 0.05],
+        [-0.36, -0.34],
+        [0.0, -0.44],
+        [0.36, -0.34],
+        [0.56, 0.05],
+        [0.58, 0.44],
+        [0.28, 0.56],
+        [-0.28, 0.56]
+      ],
+      "tension": 0.5,
+      "subdivisions": 10,
+      "z_base": 0.05,
+      "height": 0.48,
+      "bevel": 0.34,
+      "profile": "dome",
+      "material": {
+        "base": "slime_green",
+        "color": "#3AD462",
+        "roughness": 0.58
+      }
+    },
+    {
+      "id": "slime_cheek_bud",
+      "group": "slime",
+      "type": "circle",
+      "radius": 0.18,
+      "pos": [0.46, 0.34],
+      "mirror_x": true,
+      "op": "smooth_union",
+      "smoothness": 0.16,
+      "z_base": 0.05,
+      "height": 0.34,
+      "bevel": 0.16,
+      "profile": "dome",
+      "material": {
+        "base": "slime_green",
+        "color": "#3AD462",
+        "roughness": 0.58
+      }
+    },
+    {
+      "id": "sprout_stem",
+      "group": "sprout",
+      "type": "bezier_stroke",
+      "points": [
+        [0.0, -0.36],
+        [0.05, -0.58],
+        [0.24, -0.68]
+      ],
+      "start_width": 0.11,
+      "end_width": 0.035,
+      "op": "smooth_union",
+      "smoothness": 0.10,
+      "z_base": 0.12,
+      "height": 0.24,
+      "bevel": 0.06,
+      "profile": "round",
+      "material": {
+        "base": "slime_green",
+        "color": "#53D86A",
+        "roughness": 0.65
+      }
+    },
+    {
+      "id": "sprout_leaf",
+      "group": "sprout",
+      "type": "bezier_stroke",
+      "points": [
+        [0.02, -0.48],
+        [-0.14, -0.66],
+        [-0.30, -0.60]
+      ],
+      "start_width": 0.09,
+      "end_width": 0.03,
+      "op": "smooth_union",
+      "smoothness": 0.08,
+      "z_base": 0.14,
+      "height": 0.22,
+      "bevel": 0.05,
+      "profile": "round",
+      "material": {
+        "base": "slime_green",
+        "color": "#6EEB83",
+        "roughness": 0.65
+      }
+    },
+    {
+      "id": "forehead_gloss",
+      "group": "slime",
+      "type": "capsule",
+      "a": [-0.28, -0.22],
+      "b": [-0.10, -0.31],
+      "radius": 0.055,
+      "z_base": 0.54,
+      "height": 0.04,
+      "bevel": 0.02,
+      "profile": "flat",
+      "material": {
+        "color": "#D4FFE0",
+        "roughness": 0.8,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "eyes_base",
+      "group": "face",
+      "type": "capsule",
+      "a": [0.20, 0.02],
+      "b": [0.20, 0.12],
+      "radius": 0.082,
+      "mirror_x": true,
+      "z_base": 0.53,
+      "height": 0.07,
+      "bevel": 0.02,
+      "profile": "flat",
+      "material": {
+        "color": "#111920",
+        "roughness": 0.95,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "eyes_sparkle",
+      "group": "face",
+      "type": "circle",
+      "radius": 0.036,
+      "pos": [0.17, 0.00],
+      "mirror_x": true,
+      "z_base": 0.61,
+      "height": 0.03,
+      "bevel": 0.01,
+      "profile": "flat",
+      "material": {
+        "color": "#FFFFFF",
+        "roughness": 0.9,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "cheeks",
+      "group": "face",
+      "type": "capsule",
+      "a": [0.31, 0.20],
+      "b": [0.38, 0.20],
+      "radius": 0.045,
+      "mirror_x": true,
+      "z_base": 0.52,
+      "height": 0.03,
+      "bevel": 0.015,
+      "profile": "flat",
+      "material": {
+        "color": "#FF85A1",
+        "roughness": 0.9,
+        "metallic": 0.0
+      }
+    },
+    {
+      "id": "smile",
+      "group": "face",
+      "type": "bezier_stroke",
+      "points": [
+        [-0.10, 0.18],
+        [0.0, 0.28],
+        [0.10, 0.18]
+      ],
+      "start_width": 0.044,
+      "end_width": 0.044,
+      "z_base": 0.55,
+      "height": 0.04,
+      "bevel": 0.01,
+      "profile": "flat",
+      "material": {
+        "color": "#111920",
+        "roughness": 0.95,
+        "metallic": 0.0
+      }
+    }
+  ],
+  "animation": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "layout": "strip",
+    "tracks": [
+      {
+        "target": "slime",
+        "property": "scale_y",
+        "easing": "sin",
+        "keyframes": [
+          { "t": 0.0, "value": 0.90 },
+          { "t": 0.25, "value": 1.12 },
+          { "t": 0.5, "value": 1.05 },
+          { "t": 0.75, "value": 0.84 },
+          { "t": 1.0, "value": 0.90 }
+        ],
+        "pivot": [0.0, 0.52]
+      },
+      {
+        "target": "slime",
+        "property": "scale_x",
+        "easing": "sin",
+        "keyframes": [
+          { "t": 0.0, "value": 1.08 },
+          { "t": 0.25, "value": 0.90 },
+          { "t": 0.5, "value": 0.95 },
+          { "t": 0.75, "value": 1.14 },
+          { "t": 1.0, "value": 1.08 }
+        ],
+        "pivot": [0.0, 0.52]
+      },
+      {
+        "target": "slime",
+        "property": "offset_y",
+        "easing": "bounce",
+        "from": 0.04,
+        "to": -0.14
+      },
+      {
+        "target": "face",
+        "property": "offset_y",
+        "easing": "bounce",
+        "from": 0.06,
+        "to": -0.18
+      },
+      {
+        "target": "sprout",
+        "property": "offset_y",
+        "easing": "bounce",
+        "from": 0.08,
+        "to": -0.20
+      },
+      {
+        "target": "sprout",
+        "property": "rotation_deg",
+        "easing": "sin",
+        "from": -12.0,
+        "to": 14.0,
+        "pivot": [0.0, -0.36]
+      }
+    ]
+  }
+}

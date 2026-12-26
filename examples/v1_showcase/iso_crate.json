@@ -1,0 +1,101 @@
+{
+  "name": "iso_crate",
+  "width": 128,
+  "height": 128,
+  "render_style": "isometric",
+  "ssaa": 4,
+  "iso_y_offset": 0.22,
+  "outline_px": 1.6,
+  "outline_color": "#0A0D12",
+  "ambient": 0.30,
+  "bloom_strength": 0.65,
+  "seed": 77,
+  "shapes": [
+    {
+      "type": "rounded_rect",
+      "size": [0.92, 0.92],
+      "radius": 0.04,
+      "z_base": 0.0,
+      "height": 0.72,
+      "bevel": 0.04,
+      "material": "wood_oak",
+      "texture": "wood_grain",
+      "texture_scale": 4.0,
+      "texture_strength": 0.68
+    },
+    {
+      "type": "rounded_rect",
+      "size": [1.00, 1.00],
+      "radius": 0.04,
+      "z_base": 0.0,
+      "height": 0.12,
+      "bevel": 0.03,
+      "material": "gunmetal",
+      "texture": "brushed_metal",
+      "texture_scale": 4.0,
+      "texture_strength": 0.35
+    },
+    {
+      "type": "rounded_rect",
+      "size": [1.00, 1.00],
+      "radius": 0.04,
+      "z_base": 0.62,
+      "height": 0.12,
+      "bevel": 0.03,
+      "material": "gunmetal",
+      "texture": "brushed_metal",
+      "texture_scale": 4.0,
+      "texture_strength": 0.35
+    },
+    {
+      "type": "rounded_rect",
+      "size": [0.22, 0.22],
+      "radius": 0.03,
+      "pos": [0.40, 0.40],
+      "mirror_x": true,
+      "mirror_y": true,
+      "z_base": 0.0,
+      "height": 0.75,
+      "bevel": 0.025,
+      "material": "armor_plate"
+    },
+    {
+      "type": "rounded_rect",
+      "size": [0.76, 0.76],
+      "radius": 0.03,
+      "z_base": 0.72,
+      "height": 0.05,
+      "bevel": 0.03,
+      "material": "wood_oak",
+      "texture": "wood_grain",
+      "texture_scale": 5.0,
+      "texture_strength": 0.72
+    },
+    {
+      "type": "rect",
+      "size": [0.80, 0.11],
+      "rotate_deg": 45.0,
+      "z_base": 0.76,
+      "height": 0.035,
+      "bevel": 0.015,
+      "material": "brass"
+    },
+    {
+      "type": "circle",
+      "radius": 0.13,
+      "z_base": 0.78,
+      "height": 0.04,
+      "bevel": 0.03,
+      "material": "dark_steel"
+    },
+    {
+      "type": "circle",
+      "radius": 0.08,
+      "z_base": 0.81,
+      "height": 0.03,
+      "bevel": 0.03,
+      "material": "emissive_amber",
+      "emissive": 1.25
+    }
+  ]
+}
