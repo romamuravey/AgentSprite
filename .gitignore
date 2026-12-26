@@ -3,11 +3,12 @@
 **/*.rs.bk
 *.pdb
 
-# Rendered PNG outputs (keep the demo contact sheet for README preview)
+# Rendered temporary PNG/JSON outputs (keep showcase & demo contact sheets for README)
 examples/out/*.png
 !examples/out/demo_sheet.png
+examples/v1_showcase/out/
 
-# Prebuilt binaries (publish via GitHub Releases)
+# Prebuilt binaries (published via GitHub Releases)
 *.exe
 
 # Temporary & OS files

@@ -1,8 +1,8 @@
 [package]
 name = "agentsprite"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
-description = "Headless 2.5D SDF sprite generator, analyzer, and MCP server for AI agents"
+description = "Universal headless 2D/2.5D SDF sprite, tile, pixel-art, cel-shaded, isometric, and animation generator & MCP server for AI agents"
 
 [[bin]]
 name = "agentsprite"

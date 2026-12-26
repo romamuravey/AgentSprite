@@ -1,75 +1,40 @@
 # 🎨 AgentSprite
 
 ![Rust](https://img.shields.io/badge/Rust-2021-orange?style=for-the-badge&logo=rust&logoColor=white)
-![Binary Size](https://img.shields.io/badge/Binary-~497.5%20KB-8b5cf6?style=for-the-badge)
-![Zero GUI](https://img.shields.io/badge/Interface-Zero%20GUI%20%2F%20Headless-1f2937?style=for-the-badge)
-![PBR 2.5D](https://img.shields.io/badge/Renderer-2.5D%20PBR%20%2B%204x%20SSAA-ec4899?style=for-the-badge)
-![MCP Server](https://img.shields.io/badge/MCP%20Server-Built--in%20stdio-009688?style=for-the-badge)
+![Release](https://img.shields.io/badge/Release-v1.0.0-34d399?style=for-the-badge)
+![Binary Size](https://img.shields.io/badge/Binary-~608%20KB-8b5cf6?style=for-the-badge)
+![MCP Server](https://img.shields.io/badge/MCP%20Server-7%20Tools%20(stdio)-009688?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)
 
-**AgentSprite** (`agentsprite`) is an ultra-lightweight (~497.5 KB), zero-GUI headless **2.5D SDF PBR sprite renderer**, quality analyzer, and **MCP server** written in Rust specifically for **AI game-dev agents**.
+**AgentSprite** (`agentsprite`) is an ultra-lightweight (~608 KB), zero-GUI, universal headless **2D/2.5D SDF sprite, tile, and animation renderer** + **MCP server** written in pure Rust for **AI agents**.
 
 <div align="center">
 
-![AgentSprite Demo Sheet — 128x128 Dieselpunk Turrets](examples/out/demo_sheet.png)
+![AgentSprite v1.0.0 Multi-Style Showcase](examples/v1_showcase_sheet.png)
 
-*100% procedurally rendered from declarative JSON — `turret_basic` (composite + split `base`/`turret` layers), `sniper_turret`, `tesla_coil`, and `cryo_cannon`.*
+*100% procedurally rendered from declarative JSON — Cel-Shaded character + 4-frame idle animation strip, crisp 32×32 Pixel Art, 2×2 Seamless Cobble/Grass Tile, True 2:1 Isometric Crate, and 2.5D GGX PBR Turret.*
 
 </div>
 
 ---
 
-## 🤔 Why AgentSprite?
+## ✨ v1.0.0 Rendering Styles & Capabilities
 
-AI agents struggle with Blender, Photoshop, or Aseprite GUIs, and diffusion models frequently produce inconsistent top-down proportions, blurry alpha edges, misaligned turret pivots, or clashing lighting across asset packs.
-
-**AgentSprite turns sprite authoring into deterministic code + closed-loop QA:**
-- **Tiny Standalone Binary** — Compiles to **~497.5 KB** (`509,440 bytes` on Windows x64) with only `serde`, `serde_json`, and `flate2` — zero GPU or runtime dependencies.
-- **2.5D Heightmap + Normal + GGX PBR + Bloom**:
-  - **4× SSAA** (`512×512` internal supersampling for crisp `128×128` output) with premultiplied box downsampling and clean alpha edges.
-  - Automatic **Sobel Normal Maps** from SDF heightfields with `chamfer`, `round`, `dome`, and `flat` bevel profiles.
-  - **Cook-Torrance / GGX PBR lighting** with studio HDRI reflections, rim light, automatic metallic **edge wear**, multi-radius **ambient occlusion (AO)**, soft directional cast shadows, and deterministic micro-noise.
-  - Two-stage **2D Gaussian Bloom** for emissive cores + anti-aliased silhouette outlines.
-- **20 Built-in Industrial / Dieselpunk PBR Materials** + custom material overrides (`armor_plate`, `brushed_steel`, `brass`, `copper`, `olive_paint`, `emissive_cyan`, `emissive_amber`, etc.).
-- **Split Layers & Upgrade Variants** — Keep `base` and `turret` layers (plus `lv1`/`lv2`/`lv3`/`evo_a`/`evo_b` upgrades) inside one JSON file and export perfectly centered, pivot-aligned PNGs.
-- **Contact Sheets & Closed-Loop Analysis** — Pack full sprite series onto a dark `#0E1218` contact sheet (`sheet`) and verify framing, coverage, dark-background contrast, and zero edge clipping via JSON (`analyze`).
-- **Built-in MCP Server** — Native JSON-RPC 2.0 over `stdio` (`agentsprite mcp`) for direct agent tool use.
+| Mode / Feature | Details |
+| --- | --- |
+| **`pbr_25d`** | 4× SSAA heightmap, automatic Sobel Normal Maps, metallic Edge Wear, multi-radius AO, soft directional shadows, Cook-Torrance/GGX PBR + studio HDRI, 2D Gaussian Bloom, and anti-aliased silhouette outlines. |
+| **`pixel_art`** | Crisp 1× zero-AA rendering at `16×16` / `32×32` / `64×64`, curated `palette` quantization, Bayer 4×4 dithering, and clean 1px pixel outlines. |
+| **`cel_shaded`** | 2–3 stylized lighting bands (`cel_bands`), crisp specular & rim highlights, ink outlines, organic `spline_polygon` (Catmull-Rom), variable-width `bezier_stroke`, and polynomial `smooth_union` / `smooth_subtract`. |
+| **`isometric`** | True 2:1 isometric 3D extrusion of any SDF primitive with 3-face shading and triplanar procedural textures. |
+| **Seamless Tiles (`seamless: true`)** | Periodic coordinate wrapping across shapes, normals, AO, bloom, and 6 deterministic procedural textures (`stone`, `grass`, `wood_grain`, `fabric`, `water`, `brushed_metal`) + `--tile-2x2` seam verification. |
+| **Animation Sprite Sheets (`animate`)** | Parametric keyframe & phase animation (`offset`, `rotation_deg`, `scale`, `opacity`, `emissive`, pivot squash-and-stretch) exporting `strip` or `grid` PNGs + `.json` frame metadata ready for **Unity, Godot, and Aseprite**. |
+| **28 Materials & QA Analyzer** | 20 industrial/dieselpunk + 8 organic/fantasy PBR materials, split `layers` & upgrade `variants`, contact `sheet` builder, and automated `analyze` telemetry (`opaque_coverage`, `edge_touch_pixels`, `contrast_on_dark`, `warnings`). |
 
 ---
 
-## ⚡ Quick Start
+## ⚡ Quick MCP Setup (10 seconds)
 
-Download the prebuilt `agentsprite.exe` from **[GitHub Releases](../../releases)** (or [build from source](#-building-from-source)), then run:
-
-```bash
-# Render a full composite sprite to PNG
-agentsprite render examples/turret_basic.json -o examples/out/turret_basic.png
-
-# Export split layers or upgrade variants from the same JSON
-agentsprite render examples/turret_basic.json -o examples/out/turret_basic_base.png --layer base
-agentsprite render examples/turret_basic.json -o examples/out/turret_basic_turret.png --layer turret
-agentsprite render examples/turret_basic.json -o examples/out/turret_basic_lv2.png --variant lv2
-
-# Build a contact sheet from a sheet config or a folder of JSON sprites
-agentsprite sheet examples/demo_sheet.json -o examples/out/demo_sheet.png
-agentsprite sheet examples/ -o examples/out/all_sprites.png
-
-# Run automated visual quality telemetry on a rendered PNG
-agentsprite analyze examples/out/turret_basic.png
-
-# Inspect the 20 built-in PBR materials & compact JSON schema
-agentsprite materials
-agentsprite schema
-
-# Launch the built-in MCP server over stdio
-agentsprite mcp
-```
-
----
-
-## 🔌 MCP Server Integration (`mcp_config.json`)
-
-Add `agentsprite.exe` to Antigravity, Claude Desktop, Cursor, or any MCP-compatible host:
+Download `agentsprite.exe` from **[GitHub Releases v1.0.0](https://github.com/romamuravey/AgentSprite/releases/tag/v1.0.0)** (or build with `cargo build --release`) and drop this block into **Claude Desktop**, **Cursor**, **Windsurf**, or **Antigravity**:
 
 ```json
 {
@@ -82,61 +47,79 @@ Add `agentsprite.exe` to Antigravity, Claude Desktop, Cursor, or any MCP-compati
 }
 ```
 
-**Exposed MCP tools (6):**
-- `get_schema` — compact JSON sprite schema and minimal example
-- `list_materials` — catalog of all 20 built-in PBR materials
-- `validate_sprite` — validate sprite JSON before rendering
-- `render_sprite` — render inline JSON or a file to PNG with optional quality analysis
-- `render_sheet` — batch render and stitch a `#0E1218` contact sheet
-- `analyze_png` — inspect framing, coverage, contrast, and emissive telemetry of a PNG
+**Exposed MCP tools (7):** `get_schema`, `list_materials`, `validate_sprite`, `render_sprite`, `render_animation`, `render_sheet`, `analyze_png`.
 
-> For a detailed design & framing handbook written for AI agents (safe bounds, 2.5D bevel tips, symmetry/radial arrays, 60/30/10 palettes, QA thresholds), see **[AGENT_GUIDE.md](AGENT_GUIDE.md)**.
+> See **[AGENT_GUIDE.md](AGENT_GUIDE.md)** for the AI agent handbook (style recipes, organic curves, seamless tiling, animation curves, QA thresholds).
 
 ---
 
-## 📊 Sample `agentsprite analyze` Output
+## 🖼️ v1.0 Showcase Examples
+
+Explore all declarative JSON examples in [`examples/v1_showcase/`](examples/v1_showcase/):
+
+| Example | Style |
+| --- | --- |
+| [`cel_slime.json`](examples/v1_showcase/cel_slime.json) | `cel_shaded` organic character (`spline_polygon` + `smooth_union`) with 4-frame squash-and-stretch idle `animation` |
+| [`pixel_potion.json`](examples/v1_showcase/pixel_potion.json) & [`pixel_sword.json`](examples/v1_showcase/pixel_sword.json) | `pixel_art` 32×32 zero-AA icons with custom palettes & Bayer dithering |
+| [`seamless_cobble_grass.json`](examples/v1_showcase/seamless_cobble_grass.json) | `seamless: true` tileable ground texture (`stone` + `grass`) verified with `--tile-2x2` |
+| [`iso_crate.json`](examples/v1_showcase/iso_crate.json) | True 2:1 `isometric` wood-and-iron crate with triplanar `wood_grain` |
+| [`turret_basic.json`](examples/turret_basic.json) (+ [`demo_sheet.png`](examples/out/demo_sheet.png)) | `pbr_25d` top-down dieselpunk turrets with split `base`/`turret` layers & upgrade `variants` |
+
+---
+
+## 🖥️ CLI Quick Start
 
 ```bash
-$ agentsprite analyze examples/out/turret_basic.png
-```
+# Render any style (pbr_25d / cel_shaded / pixel_art / isometric)
+agentsprite render examples/v1_showcase/iso_crate.json -o out/iso_crate.png
 
-```json
-{
-  "width": 128,
-  "height": 128,
-  "opaque_coverage": 0.43,
-  "bbox": [17, 11, 110, 110],
-  "center_offset_px": [0.0, -3.0],
-  "edge_touch_pixels": 0,
-  "contrast_on_dark": 3.92,
-  "avg_luminance": 0.169,
-  "emissive_glow_pixels": 403,
-  "warnings": []
-}
+# Render split layers or upgrade variants
+agentsprite render examples/turret_basic.json -o out/base.png --layer base
+agentsprite render examples/turret_basic.json -o out/turret_lv2.png --variant lv2
+
+# Render a seamless tile + 2x2 seam verification preview
+agentsprite render examples/v1_showcase/seamless_cobble_grass.json -o out/tile.png
+agentsprite render examples/v1_showcase/seamless_cobble_grass.json -o out/tile_2x2.png --tile-2x2
+
+# Render parametric animation -> sprite sheet PNG + frame metadata JSON
+agentsprite animate examples/v1_showcase/cel_slime.json -o out/cel_slime_anim.png
+
+# Stitch a contact sheet & inspect quality telemetry
+agentsprite sheet examples/v1_showcase/showcase_sheet.json -o examples/v1_showcase_sheet.png
+agentsprite analyze out/iso_crate.png
+
+# Inspect all 28 materials, schema, or start stdio MCP server
+agentsprite materials
+agentsprite schema
+agentsprite mcp
 ```
 
 ---
 
 ## 🛠️ Building from Source
 
-Requires the [Rust toolchain](https://rustup.rs/) (edition 2021).
+Requires the [Rust toolchain](https://rustup.rs/) (edition 2021):
 
 ```bash
-# Run all unit & integration tests (schema, SDF, PNG roundtrip, layers/variants, analyze, MCP)
 cargo test
-
-# Build size-optimized standalone release binary (~497.5 KB)
 cargo build --release
 ```
 
-Release binary output:
-- Windows: `target/release/agentsprite.exe`
-- Linux / macOS: `target/release/agentsprite`
+Release binary: `target/release/agentsprite.exe` (Windows, **~608 KB**) or `target/release/agentsprite` (Linux / macOS).
+
+---
+
+## 🤝 Companion MCP Tool — Full Creative Suite for AI Agents
+
+Pair **AgentSprite** with **[AgentDAW](https://github.com/romamuravey/AgentDAW)** to give your AI agent a complete, zero-GUI, sub-1.2 MB Rust creative suite for **2D/2.5D game art + game audio**:
+
+| Tool | Purpose | Binary |
+| --- | --- | --- |
+| **🎨 AgentSprite** *(this repo)* | Universal headless 2D/2.5D SDF renderer: PBR, pixel art, cel-shaded, isometric, seamless tiles & sprite-sheet animations | ~608 KB |
+| **[🎛️ AgentDAW](https://github.com/romamuravey/AgentDAW)** | Universal headless DAW, `.sf2` sampler, physical modeling, chiptune, MIDI, SFX & mix analyzer | ~574.5 KB |
 
 ---
 
 ## 📄 License
 
 Licensed under the [MIT License](LICENSE).
-
-> Check out the companion headless Rust audio/SFX engine: **[AgentDAW](https://github.com/romamuravey/AgentDAW)** 🎛️
